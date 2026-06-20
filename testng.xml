@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<suite name="HMS Automation Regression Suite">
+    <test name="Login Functionality Tests">
+        <classes>
+            <class name="tests.logintest"/>
+            <class name="tests.registrationtests" />
+        </classes>
+    </test>
+</suite>

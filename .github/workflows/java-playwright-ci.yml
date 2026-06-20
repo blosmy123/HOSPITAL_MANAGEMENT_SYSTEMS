@@ -1,0 +1,75 @@
+name: Hospital Management System Enterprise CI Suite
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  # ==========================================
+  # JOB 1: RUN PLAYWRIGHT AUTOMATION (NODE.JS)
+  # ==========================================
+  playwright-suite:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: "playwright project"
+
+    steps:
+      - name: Checkout Code Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+          cache: 'npm'
+          cache-dependency-path: 'playwright project/package.json'
+
+      - name: Install Node Dependencies
+        run: npm install
+
+      - name: Install Playwright Browsers
+        run: npx playwright install --with-deps
+
+      - name: Execute Playwright Test Scripts
+        run: npx playwright test
+
+      - name: Save Playwright Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-execution-report
+          path: "playwright project/playwright-report/"
+          retention-days: 7
+
+  # ==========================================
+  # JOB 2: RUN SELENIUM AUTOMATION (JAVA/MAVEN)
+  # ==========================================
+  selenium-suite:
+    runs-on: ubuntu-latest
+    # No working directory defaults needed here because pom.xml is in the root directory
+
+    steps:
+      - name: Checkout Code Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java JDK Runtime
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      # Chrome comes pre-installed on ubuntu-latest, but we run it headlessly via your testng.xml configurations
+      - name: Build and Execute Selenium Maven Test Suite
+        run: mvn clean test
+
+      - name: Save Selenium TestNG Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: selenium-testng-report
+          path: "target/surefire-reports/" # Standard location for TestNG Maven output
+          retention-days: 7
